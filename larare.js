@@ -58,6 +58,21 @@
     diag.add('status: ' + text);
   }
 
+  // Elevlänken: elev.html i samma mapp som lärarsidan. Tar höjd för att
+  // lärarsidan kan vara öppnad som en mapp utan avslutande snedstreck
+  // (t.ex. https://skolan.se/whiteboard), då skulle "elev.html" annars
+  // hamna i mappen ovanför.
+  function studentUrl(room) {
+    const base = new URL(location.href);
+    base.hash = '';
+    base.search = '';
+    const last = base.pathname.split('/').pop();
+    if (last && !last.includes('.')) base.pathname += '/';
+    const url = new URL('elev.html', base);
+    url.hash = room;
+    return url;
+  }
+
   function startRoom(code, chosen) {
     room = normalizeRoomCode(code) || makeRoomCode();
     codeChosen = !!chosen;
@@ -66,8 +81,7 @@
     storage.set('wb-room-key:' + room, roomKey);
     $('code').textContent = room;
     $('codeInput').value = room;
-    const url = new URL('elev.html', location.href);
-    url.hash = room;
+    const url = studentUrl(room);
     $('link').textContent = url.href;
     $('link').href = url.href;
     try {
