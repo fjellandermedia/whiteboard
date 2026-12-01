@@ -868,6 +868,9 @@
             break;
         }
       },
+      onStatus(text) {
+        diag.add(text);
+      },
       onClose(code, reason) {
         diag.add('anslutningen stängdes (' + code + (reason ? ' ' + reason : '') + ')');
         if (code === 4404) {

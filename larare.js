@@ -113,6 +113,9 @@
       onMessage(msg) {
         if (relay === r) handleMessage(msg);
       },
+      onStatus(text) {
+        diag.add(text);
+      },
       onClose(code, reason) {
         if (relay !== r) return false;
         diag.add('anslutningen stängdes (' + code + (reason ? ' ' + reason : '') + ')');

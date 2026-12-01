@@ -386,8 +386,20 @@ class RelaySocket {
       return;
     }
     this.ws = ws;
+    // En koppling som varken öppnas eller stängs inom rimlig tid görs om,
+    // och loggas så att orsaken går att se i detaljpanelen.
+    const started = Date.now();
+    const handshakeTimer = setTimeout(() => {
+      if (this.ws !== ws || ws.readyState !== WebSocket.CONNECTING) return;
+      this.emit('onStatus', 'Servern svarade inte inom 10 sekunder. Ett nätverksfilter eller en proxy kan blockera WebSocket-kopplingar till ' + new URL(this.url).host + '.');
+      ws.onclose = null;
+      try { ws.close(); } catch (e) { /* ignorera */ }
+      this.ws = null;
+      this.scheduleReconnect();
+    }, 10000);
     ws.onopen = () => {
       if (this.ws !== ws) return;
+      clearTimeout(handshakeTimer);
       this.delay = 1000;
       this.emit('onOpen');
       clearInterval(this.pingTimer);
@@ -402,12 +414,16 @@ class RelaySocket {
     };
     ws.onclose = (e) => {
       if (this.ws !== ws) return;
+      clearTimeout(handshakeTimer);
       this.ws = null;
       clearInterval(this.pingTimer);
       const permanent = this.emit('onClose', e.code, e.reason) === false;
       if (!permanent) this.scheduleReconnect();
     };
-    ws.onerror = () => { /* onclose följer alltid */ };
+    ws.onerror = () => {
+      if (this.ws !== ws) return;
+      this.emit('onStatus', 'WebSocket-fel efter ' + Math.round((Date.now() - started) / 100) / 10 + ' s (webbläsaren anger ingen orsak; se konsolen med F12)');
+    };
   }
   scheduleReconnect(delay) {
     if (this.stopped) return;
