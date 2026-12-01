@@ -101,6 +101,22 @@ Vänta någon minut och ladda om lärarsidan hårt (Ctrl+Shift+R). Status ska d�
 Du kan kontrollera att reläet svarar genom att öppna reläadressen i webbläsaren: den ska visa
 `{"name":"whiteboard-relay","ok":true}`.
 
+## Sidan under en annan adress utan tillgång till servern
+
+Vill du att whiteboarden ska nås under till exempel `https://skolan.se/whiteboard/` men bara kan ladda
+upp filer dit, och serverns säkerhetsregler (Content-Security-Policy) stoppar kopplingen till reläet,
+kan du använda skalsidorna i mappen `skal/`. De är tre små html-filer som visar appen från dess riktiga
+adress i en ram som fyller hela fönstret. Adressfältet visar skolans adress, elevlänk och QR-kod pekar
+på skolans adress, men allt körs från den riktiga platsen och skolans regler gäller inte inuti ramen.
+
+1. Öppna `skal/index.html`, `skal/elev.html` och `skal/uppgift.html` och kontrollera raden `var APP = …`
+   så att den pekar på appens riktiga adress.
+2. Ladda upp de tre filerna till mappen på skolans server. Inget annat behöver laddas upp dit.
+
+Förutsättningen är att serverns regler tillåter ramar till appens adress. En regel som bara innehåller
+`connect-src` gör det; en regel med `frame-src` eller `default-src` utan appens adress gör det inte, och
+då måste den som sköter servern ändra regeln.
+
 ## Personuppgifter
 
 Det eleven skriver som namn och ritar skickas via reläservern till läraren och sparas där i upp till en

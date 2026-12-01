@@ -62,13 +62,26 @@
   // lärarsidan kan vara öppnad som en mapp utan avslutande snedstreck
   // (t.ex. https://skolan.se/whiteboard), då skulle "elev.html" annars
   // hamna i mappen ovanför.
-  function studentUrl(room) {
+  // Om sidan visas i en skalsida på en annan adress (se mappen skal/) anger
+  // den adressen i ?publik=, och då ska länkarna peka dit.
+  function publicBase() {
+    const pub = new URLSearchParams(location.search).get('publik');
+    if (pub) {
+      try {
+        const u = new URL(pub);
+        if (/^https?:$/.test(u.protocol)) return u;
+      } catch (e) { /* ogiltig: använd egen adress */ }
+    }
     const base = new URL(location.href);
     base.hash = '';
     base.search = '';
     const last = base.pathname.split('/').pop();
     if (last && !last.includes('.')) base.pathname += '/';
-    const url = new URL('elev.html', base);
+    return base;
+  }
+
+  function studentUrl(room) {
+    const url = new URL('elev.html', publicBase());
     url.hash = room;
     return url;
   }
@@ -524,7 +537,9 @@
     for (const s of [...students.values()]) dropStudent(s);
   });
   $('task').addEventListener('click', () => {
-    window.open('uppgift.html#' + room, 'wb-task-' + room);
+    const url = new URL('uppgift.html', publicBase());
+    url.hash = room;
+    window.open(url.href, 'wb-task-' + room);
   });
   $('clearAll').addEventListener('click', () => {
     if (!students.size) return;

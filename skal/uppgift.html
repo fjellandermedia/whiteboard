@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Uppgift: Whiteboard</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Whiteboard">
+<link rel="apple-touch-icon" href="https://fjellandermedia.github.io/whiteboard/icon-180.png">
+<link rel="icon" type="image/png" href="https://fjellandermedia.github.io/whiteboard/icon-180.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9e8e3; }
+  iframe { border: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<iframe id="app" title="Whiteboard" allow="fullscreen; clipboard-write" allowfullscreen></iframe>
+<script>
+  // Skalsida: visar appen från dess riktiga adress i en ram, så att den kan
+  // ligga under skolans adress utan att skolans server behöver ändras.
+  var APP = 'https://fjellandermedia.github.io/whiteboard/'; // appens riktiga adress
+  var PAGE = 'uppgift.html';
+  var frame = document.getElementById('app');
+  function appUrl() {
+    // Mappen den här sidan ligger i, så att elevlänk och QR-kod visar skolans adress.
+    var here = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+    return APP + PAGE + '?publik=' + encodeURIComponent(here) + location.hash;
+  }
+  frame.src = appUrl();
+  addEventListener('hashchange', function () { frame.src = appUrl(); });
+</script>
+</body>
+</html>
