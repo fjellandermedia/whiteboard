@@ -835,8 +835,9 @@
       ? base + '/room/' + room + '?role=task&key=' + encodeURIComponent(roomKey)
       : base + '/room/' + room + '?role=student&client=' + encodeURIComponent(clientId) + '&name=' + encodeURIComponent(name);
     diag.add('ansluter till ' + url.replace(/\?.*$/, ''));
-    relay = new RelaySocket(url, {
+    relay = new Relay(url, {
       onOpen() {
+        diag.add('ansluten (' + (relay.mode === 'sse' ? 'https-läge' : 'WebSocket') + ')');
         if (!taskMode) send({ t: 'hello', clientId, name, strokes: board.strokes });
       },
       onMessage(msg) {
@@ -905,6 +906,10 @@
 
   window.addEventListener('online', () => {
     if (relay && !relay.open) relay.scheduleReconnect(500);
+  });
+  // När sidan stängs: säg hejdå så att läraren ser det direkt även i https-läget.
+  window.addEventListener('pagehide', () => {
+    if (relay && relay.open && relay.mode === 'sse') relay.send({ t: 'bye' });
   });
 
   // Uppgiftssidan startar direkt, utan startskärm.

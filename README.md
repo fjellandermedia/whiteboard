@@ -101,6 +101,17 @@ Vänta någon minut och ladda om lärarsidan hårt (Ctrl+Shift+R). Status ska d�
 Du kan kontrollera att reläet svarar genom att öppna reläadressen i webbläsaren: den ska visa
 `{"name":"whiteboard-relay","ok":true}`.
 
+## Om WebSocket är blockerat
+
+Sidorna pratar normalt med reläet över WebSocket, som är det billigaste sättet hos Cloudflare. Om
+WebSocket inte går att öppna, för att nätverket stoppar det eller för att servern som sidan ligger på
+skickar en säkerhetsregel (Content-Security-Policy) som bara tillåter https, byter sidan automatiskt till
+ett https-läge: inkommande data via en https-ström och utgående via vanliga https-anrop. Valet syns under
+"Detaljer om anslutningen" och kommer ihåg för fliken. Allt fungerar likadant, men varje https-anrop
+räknas som en hel förfrågan hos Cloudflare i stället för en tjugondel, så en hel klass som ritar förbrukar
+gratisnivåns dygnspott på ungefär en och en halv timme. På betalnivån (5 dollar per månad) spelar det
+nästan ingen roll. `window.WB_TRANSPORT = 'sse'` eller `'ws'` i `config.js` tvingar fram ett läge.
+
 ## Sidan under en annan adress utan tillgång till servern
 
 Vill du att whiteboarden ska nås under till exempel `https://skolan.se/whiteboard/` men bara kan ladda

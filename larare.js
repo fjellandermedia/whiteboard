@@ -119,9 +119,9 @@
     setStatus('Ansluter…', 'warn');
     const url = base + '/room/' + room + '?role=teacher&key=' + encodeURIComponent(roomKey);
     diag.add('ansluter till ' + url.replace(/\?.*$/, ''));
-    const r = new RelaySocket(url, {
+    const r = new Relay(url, {
       onOpen() {
-        diag.add('ansluten, hämtar rummet');
+        diag.add('ansluten (' + (r.mode === 'sse' ? 'https-läge' : 'WebSocket') + '), hämtar rummet');
       },
       onMessage(msg) {
         if (relay === r) handleMessage(msg);
